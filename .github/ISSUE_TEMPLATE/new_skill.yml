@@ -1,0 +1,55 @@
+name: New skill
+description: Propose a new skill for AI coding agents
+title: "[Skill]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Skills are folders under `skills/<name>/` with a `SKILL.md` file. Deterministic work belongs in the CLI. Nothing may be sent without human approval.
+  - type: input
+    id: skill-name
+    attributes:
+      label: Skill name
+      description: Short kebab-case name, used as the folder name.
+      placeholder: "e.g. follow-up-reminders"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it do?
+      description: Describe the job this skill performs for the agent.
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer
+      description: Which core layer does the deterministic code for this skill belong to?
+      options:
+        - ingestion
+        - context
+        - intelligence
+        - action
+    validations:
+      required: true
+  - type: textarea
+    id: io
+    attributes:
+      label: Inputs and outputs
+      description: What data does the skill read, and what does it produce?
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: CLI commands needed
+      description: Existing `npm run sonar -- <command>` commands this skill would use, or new ones it would need.
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety considerations
+      description: How does this skill keep a human in the loop? What personal data does it touch?
+    validations:
+      required: true
