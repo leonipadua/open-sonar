@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { state } from "./commands/state.ts";
 
 type Command = {
   summary: string;
@@ -32,6 +33,7 @@ const commands: Record<string, Command> = {
       return 0;
     },
   },
+  state,
 };
 
 export function help(): string {
