@@ -148,4 +148,21 @@ describe("dedup", () => {
     );
     expect(seen("ana", { url: "https://www.example.com/post/" }, ws).sent).toBe(true);
   });
+
+  it("same article under another url counts as sent via its researched content hash", () => {
+    appendEvent("ana", researched, ws);
+    appendEvent(
+      "ana",
+      {
+        type: "sent",
+        at,
+        channel: "whatsapp-web",
+        message: "oi",
+        source_url: "https://example.com/post",
+      },
+      ws,
+    );
+    const query = { url: "https://mirror.example.org/x", content: "hello world" };
+    expect(seen("ana", query, ws)).toEqual({ researched: true, sent: true });
+  });
 });

@@ -37,23 +37,29 @@ export function seen(
   const url = query.url === undefined ? undefined : normalizeUrl(query.url);
   const hash = query.content === undefined ? undefined : contentHash(query.content);
   const result: SeenResult = { researched: false, sent: false };
-  for (const event of readHistory(slug, workspaceDir)) {
-    if (event.type === "researched") {
-      if (
-        (url !== undefined && normalizeUrl(event.url) === url) ||
-        (hash !== undefined && event.content_hash === hash)
-      ) {
-        result.researched = true;
-      }
-    } else if (event.type === "sent") {
-      if (
-        (url !== undefined &&
-          event.source_url !== undefined &&
-          normalizeUrl(event.source_url) === url) ||
-        (hash !== undefined && contentHash(event.message) === hash)
-      ) {
-        result.sent = true;
-      }
+  const history = readHistory(slug, workspaceDir);
+  // Content hash of each researched source, so a `sent` event (which only stores the source
+  // URL) also matches the same article republished under another URL.
+  const hashByUrl = new Map<string, string>();
+  for (const event of history) {
+    if (event.type !== "researched") continue;
+    hashByUrl.set(normalizeUrl(event.url), event.content_hash);
+    if (
+      (url !== undefined && normalizeUrl(event.url) === url) ||
+      (hash !== undefined && event.content_hash === hash)
+    ) {
+      result.researched = true;
+    }
+  }
+  for (const event of history) {
+    if (event.type !== "sent") continue;
+    const source = event.source_url === undefined ? undefined : normalizeUrl(event.source_url);
+    if (
+      (url !== undefined && source === url) ||
+      (hash !== undefined && source !== undefined && hashByUrl.get(source) === hash) ||
+      (hash !== undefined && contentHash(event.message) === hash)
+    ) {
+      result.sent = true;
     }
   }
   return result;
