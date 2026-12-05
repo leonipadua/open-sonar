@@ -1,4 +1,12 @@
-export const LEAD_FIELDS = ["name", "phone", "email", "company", "role", "source", "notes"] as const;
+export const LEAD_FIELDS = [
+  "name",
+  "phone",
+  "email",
+  "company",
+  "role",
+  "source",
+  "notes",
+] as const;
 export type LeadField = (typeof LEAD_FIELDS)[number];
 
 export type LeadDraft = {
@@ -79,7 +87,7 @@ export function phoneKey(phone: string): string {
   return normalizePhone(phone).replace(/\D/g, "");
 }
 
-/** Builds plain lead drafts from table rows. Rows with no name, company, email or phone are dropped. */
+/** Builds lead drafts from table rows. Rows without name, company, email or phone are dropped. */
 export function rowsToLeadDrafts(
   table: { headers: string[]; rows: string[][] },
   mapping: Partial<Record<LeadField, number>>,
