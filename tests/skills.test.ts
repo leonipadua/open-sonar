@@ -54,7 +54,12 @@ describe("linkSkills", () => {
     const root = mkdtempSync(join(tmpdir(), "sonar-link-"));
     dirs.push(root);
     mkdirSync(join(root, "skills", "demo"), { recursive: true });
-    writeFileSync(join(root, "skills", "demo", "SKILL.md"), "---\nname: demo\ndescription: x\n---\n");
+    const skillFile = join(root, "skills", "demo", "SKILL.md");
+    writeFileSync(skillFile, "---
+name: demo
+description: x
+---
+");
     return root;
   }
 
