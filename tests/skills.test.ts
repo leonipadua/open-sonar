@@ -55,11 +55,7 @@ describe("linkSkills", () => {
     dirs.push(root);
     mkdirSync(join(root, "skills", "demo"), { recursive: true });
     const skillFile = join(root, "skills", "demo", "SKILL.md");
-    writeFileSync(skillFile, "---
-name: demo
-description: x
----
-");
+    writeFileSync(skillFile, "---\nname: demo\ndescription: x\n---\n");
     return root;
   }
 
