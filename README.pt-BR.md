@@ -15,7 +15,7 @@
   <a href="https://github.com/leonipadua/open-sonar/issues"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs são bem-vindos"></a>
 </p>
 
-> **Status: a v0.1 está em desenvolvimento.** Este README descreve como o Open Sonar funciona quando a v0.1 for lançada. O andamento fica no [epic da v0.1](https://github.com/leonipadua/open-sonar/issues/19).
+> **Status: a v0.1.0 foi lançada.** Veja as [notas da versão](https://github.com/leonipadua/open-sonar/releases/tag/v0.1.0) e o [CHANGELOG](CHANGELOG.md).
 
 ## Instalar
 
