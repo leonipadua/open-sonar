@@ -4,9 +4,7 @@ import { revalidatePath } from "next/cache";
 import { applyDnaTemplate, writeDna } from "@/core/action";
 
 export type DnaFormState =
-  | { status: "idle" }
-  | { status: "saved" }
-  | { status: "error"; message: string };
+  { status: "idle" } | { status: "saved" } | { status: "error"; message: string };
 
 function refresh() {
   revalidatePath("/");
