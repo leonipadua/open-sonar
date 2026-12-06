@@ -32,7 +32,10 @@ function escapeCell(cell: string): string {
   return cell.replace(/\r?\n/g, " ").replace(/\|/g, "\\|");
 }
 
-/** Trims cells, drops fully empty rows and columns, pads rows to equal width. */
+/**
+ * Trims cells, drops empty rows and columns with no data (a header alone does not count),
+ * pads rows to equal width.
+ */
 export function cleanTable(grid: string[][]): Table | null {
   const trimmed = grid.map((row) => row.map((cell) => String(cell ?? "").trim()));
   const rows = trimmed.filter((row) => row.some((cell) => cell !== ""));
@@ -40,7 +43,8 @@ export function cleanTable(grid: string[][]): Table | null {
   const width = Math.max(...rows.map((row) => row.length));
   const padded = rows.map((row) => [...row, ...Array<string>(width - row.length).fill("")]);
   const columns = Array.from({ length: width }, (_, c) => c);
-  const keep = columns.filter((c) => padded.some((row) => row[c] !== ""));
+  const data = padded.length > 1 ? padded.slice(1) : padded;
+  const keep = columns.filter((c) => data.some((row) => row[c] !== ""));
   const compact = padded.map((row) => keep.map((c) => row[c]));
   const [headers, ...body] = compact;
   return { headers, rows: body };
