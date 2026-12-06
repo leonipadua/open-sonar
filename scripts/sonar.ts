@@ -4,10 +4,12 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { batch } from "./commands/batch.ts";
 import { cadence } from "./commands/cadence.ts";
 import { config } from "./commands/config.ts";
 import { doctor } from "./commands/doctor.ts";
 import { runLinkSkills } from "./commands/link-skills.ts";
+import { followup } from "./commands/followup.ts";
 import { normalize } from "./commands/normalize.ts";
 import { research } from "./commands/research.ts";
 import { schedule } from "./commands/schedule.ts";
@@ -49,6 +51,8 @@ const commands: Record<string, Command> = {
   doctor,
   normalize,
   research,
+  followup,
+  batch,
   cadence,
   schedule,
 };
