@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const ITEMS = [
   { href: "/", label: "Início" },
   { href: "/leads", label: "Leads" },
+  { href: "/lote", label: "Lote" },
   { href: "/dna", label: "DNA" },
 ] as const;
 
@@ -37,15 +38,6 @@ export function NavLinks() {
           </li>
         );
       })}
-      <li>
-        <span
-          aria-disabled="true"
-          className={`${base} flex cursor-not-allowed items-center gap-2 text-muted/70`}
-        >
-          Lote
-          <span className="rounded-full border border-line px-2 text-xs font-normal">em breve</span>
-        </span>
-      </li>
     </ul>
   );
 }

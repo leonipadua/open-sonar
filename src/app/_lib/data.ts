@@ -1,7 +1,8 @@
 import { listBatches } from "@/core/action";
-import type { BatchFile } from "@/core/action";
 import { listLeads, readHistory } from "@/core/context";
 import type { HistoryEvent, Lead } from "@/core/context";
+
+export type BatchFile = { date: string; file: string };
 
 export type LeadRow = {
   lead: Lead;
@@ -35,6 +36,11 @@ export type Overview = {
   lastBatch: BatchFile | null;
 };
 
+function lastBatchFile(): BatchFile | null {
+  const date = listBatches()[0];
+  return date ? { date, file: `batch_followups_${date}.md` } : null;
+}
+
 function byFollowup(a: LeadRow, b: LeadRow): number {
   return Date.parse(a.lead.next_followup_at ?? "") - Date.parse(b.lead.next_followup_at ?? "");
 }
@@ -53,6 +59,6 @@ export function loadOverview(now: Date = new Date()): Overview {
     total: rows.length,
     dueToday: active.filter((row) => time(row) <= end).sort(byFollowup),
     nextWeek: active.filter((row) => time(row) > end && time(row) <= week).sort(byFollowup),
-    lastBatch: listBatches()[0] ?? null,
+    lastBatch: lastBatchFile(),
   };
 }

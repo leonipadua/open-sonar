@@ -206,6 +206,21 @@ export function decide(
   return writeBatch(date, workspaceDir);
 }
 
+export type ApproveAllResult = { approved: number; counts: BatchCounts };
+
+/**
+ * Approves every pending item of a batch with its current message. Sent, rejected and opted-out
+ * items are untouched, and running it again approves nothing.
+ */
+export function approveAllPending(date: string, workspaceDir?: string): ApproveAllResult {
+  const items = collectBatch(date, workspaceDir).items;
+  const pending = items.filter((item) => item.status === "pending");
+  for (const item of pending) {
+    decide(item.slug, date, "approve", { message: item.message }, workspaceDir);
+  }
+  return { approved: pending.length, counts: countBatch(collectBatch(date, workspaceDir)) };
+}
+
 /** Dates that have a batch (drafted events or batch files), newest first. */
 export function listBatches(workspaceDir?: string): string[] {
   const dates = new Set<string>();
