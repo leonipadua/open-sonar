@@ -57,9 +57,7 @@ describe("inbox uploads", () => {
   });
 
   it("stores supported files in workspace/inbox and rejects the rest", () => {
-    const stored = saveToInbox("leads.csv", new TextEncoder().encode("Nome
-Ana
-"), ws);
+    const stored = saveToInbox("leads.csv", new TextEncoder().encode("Nome\nAna\n"), ws);
     expect(stored).toMatch(/^\d{4}-\d{2}-\d{2}T[\d-]+Z-leads\.csv$/);
     expect(existsSync(join(ws, "inbox", stored))).toBe(true);
     expect(() => saveToInbox("virus.exe", new Uint8Array(1), ws)).toThrow(/Unsupported/);

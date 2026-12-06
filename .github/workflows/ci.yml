@@ -17,7 +17,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run format:check
+      # On failure, print the exact diff prettier wants so it can be fixed without running it locally.
+      - run: npm run format:check || (npx prettier --write . && git --no-pager diff && exit 1)
       - run: npm test
       - run: npm run build
       - run: npm run sonar -- --help
