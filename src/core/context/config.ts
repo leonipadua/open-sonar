@@ -21,6 +21,14 @@ export const Config = z.looseObject({
       maxIntervalSeconds: z.number().int().min(0).default(120),
     })
     .prefault({}),
+  /** WhatsApp Cloud API (Coexistence). The token and phone number id live in `.env`. */
+  coexistence: z
+    .looseObject({
+      apiVersion: z.string().default("v23.0"),
+      templateName: z.string().nullable().default(null),
+      templateLanguage: z.string().default("pt_BR"),
+    })
+    .prefault({}),
   cadence: z
     .looseObject({
       steps: z.array(z.number().int().min(1)).default([2, 5, 12]),
