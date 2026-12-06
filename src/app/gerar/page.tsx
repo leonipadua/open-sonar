@@ -74,9 +74,8 @@ async function Gerar() {
       ) : (
         <Callout tone="warn" title="Instale um agente para gerar por aqui">
           <p>
-            Instale o{" "}
-            <a href="https://docs.claude.com/en/docs/claude-code/overview">Claude Code</a> ou o{" "}
-            <a href="https://developers.openai.com/codex/cli">Codex CLI</a> e recarregue esta
+            Instale o <a href="https://docs.claude.com/en/docs/claude-code/overview">Claude Code</a>{" "}
+            ou o <a href="https://developers.openai.com/codex/cli">Codex CLI</a> e recarregue esta
             página.
           </p>
           <p className="mt-1">
