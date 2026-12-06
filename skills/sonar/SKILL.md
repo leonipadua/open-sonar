@@ -11,22 +11,28 @@ Talk to the user in the user's language. These instructions are in English for y
 
 ## Rules
 
-- Nothing is sent in this skill. Sending belongs to `sonar-send` and requires explicit human approval.
+- Nothing is sent in this skill. Sending belongs to `sonar-send` and requires explicit human approval of each message.
 - All data stays in `workspace/` (gitignored). Never upload or commit it.
 - Use the CLI (`npm run sonar -- <cmd>`) for deterministic steps; do not reproduce them by reasoning.
-- Skip leads that opted out.
+- Skip leads that opted out (the CLI already excludes them from `state due`).
+- Scheduled run: if the environment variable `SONAR_SCHEDULED=1` is set, nobody is watching. Never ask questions, never send, never start servers. Build the batch and print the summary, nothing else.
 
 ## Cycle
 
-1. **Load config.** Read `workspace/config.json`. If it is missing, run the `sonar-setup` skill. _Depends on `sonar-setup` (#7), not yet available:_ tell the user setup is not implemented yet and stop.
-2. **Find due leads.** Ask the CLI for the leads due today. _Depends on the lead and scheduling commands of `sonar-ingest` (#5), not yet available:_ tell the user leads cannot be listed yet and stop.
-3. **For each due lead**, in order:
-   1. Run `sonar-research` to gather fresh context about the lead. _Depends on #8, not yet available:_ continue using only the history already in the workspace and say so in the batch.
-   2. Run `sonar-followup` to write the message, grounded in the company DNA and the research. _Depends on #9, not yet available:_ stop and tell the user drafting is not implemented yet.
-4. **Write the batch** to `workspace/batches/batch_followups_YYYY-MM-DD.md` (today's date), one section per lead with the draft, the reasoning, and the sources.
-5. **Open the review UI** at `open-sonar.localhost/lote/<YYYY-MM-DD>` so the human can review the batch. If the UI is not running, start it with `npm run dev` first.
-6. **Summarize in chat**: how many leads were processed, how many drafts are ready, which were skipped and why, and the batch path and URL. State clearly that nothing has been sent.
-
-## Meanwhile (until the dependencies ship)
-
-Only this skill exists today. Say which step you reached, list the missing skills by issue number, and offer to help with what is available.
+0. **Setup check.** If `workspace/config.json` does not exist, follow `skills/sonar-setup/SKILL.md` first (in a scheduled run, stop and say setup is missing).
+1. **Recompute the cadence.** Run `npm run sonar -- cadence recompute --all`. If the CLI answers "Unknown command", skip this step silently and go on. Any other error: mention it in the summary and go on.
+2. **Find due leads.** Run `npm run sonar -- state due --json`.
+   - Zero due: tell the user clearly that no follow-up is due today. Then run `npm run sonar -- state list --json` and list the next upcoming `next_followup_at` dates (earliest first, up to 5) if there are any. Stop here: no batch, no review page.
+3. **Draft for each due lead.** Process at most ~10 leads per run, oldest `next_followup_at` first, unless the user asks for more; say how many were left for the next run. For each lead, in order:
+   1. Follow `skills/sonar-research/SKILL.md` for the lead.
+   2. Follow `skills/sonar-followup/SKILL.md` for the lead with `--batch` set to today's date (`YYYY-MM-DD`, local time). Use the same date for every lead of this run.
+   3. If a lead fails (research error, draft rejected twice, opted out), note it with the reason, skip it, and continue with the next one.
+4. **Build the batch.** Run `npm run sonar -- batch build --json`. It regenerates `workspace/batches/batch_followups_<date>.md` from the history and prints the batch as JSON.
+5. **Open the review page** (skip in a scheduled run).
+   - If the web UI is running, open `http://open-sonar.localhost/lote/<date>`.
+   - If it is not running, offer to start it with `npm run dev`, or point to the Markdown file `workspace/batches/batch_followups_<date>.md`.
+6. **Summarize in chat.**
+   - One line per lead: name, SPIN stage, the first line of the message, and the source domain (or "no external source").
+   - Totals: processed, drafts ready, skipped (with reasons), leads left for the next run.
+   - Paths and URL of the batch and the review page.
+   - State clearly that **nothing was sent**, and how to approve: on the review page, or `npm run sonar -- batch decide <slug> --approve|--reject`. Sending is a separate step (`sonar-send`) that only runs after approval.
