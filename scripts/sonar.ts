@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runLinkSkills } from "./commands/link-skills.ts";
 import { normalize } from "./commands/normalize.ts";
+import { research } from "./commands/research.ts";
 import { state } from "./commands/state.ts";
 
 type Command = {
@@ -41,6 +42,7 @@ const commands: Record<string, Command> = {
   },
   state,
   normalize,
+  research,
 };
 
 export function help(): string {
