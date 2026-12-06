@@ -114,3 +114,21 @@
     color: var(--color-muted);
   }
 }
+
+@media print {
+  body > header,
+  body > a {
+    display: none;
+  }
+  body {
+    background: white;
+    font-size: 11pt;
+  }
+  main {
+    max-width: none;
+    padding: 0;
+  }
+  .print-block {
+    break-inside: avoid;
+  }
+}

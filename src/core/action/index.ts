@@ -10,7 +10,22 @@ export {
   saveToInbox,
 } from "./inbox.ts";
 export type { InboxPreview } from "./inbox.ts";
-export { listBatches } from "./batches.ts";
-export type { BatchFile } from "./batches.ts";
+export {
+  approveAllPending,
+  batchesDir,
+  collectBatch,
+  countBatch,
+  decide,
+  listBatches,
+  writeBatch,
+} from "./batch.ts";
+export type {
+  ApproveAllResult,
+  BatchCounts,
+  BatchItem,
+  BatchItemStatus,
+  BatchView,
+  DecideOptions,
+} from "./batch.ts";
 export { applyDnaTemplate, listDnaTemplates, readDna, writeDna } from "./dna-file.ts";
 export type { DnaTemplate } from "./dna-file.ts";
