@@ -4,7 +4,9 @@ All notable changes to Open Sonar are documented here. The format follows [Keep 
 
 ## [Unreleased]
 
-First public version (v0.1.0), not tagged yet.
+## [0.1.0] - 2026-12-05
+
+First public version.
 
 ### Added
 
@@ -28,3 +30,6 @@ First public version (v0.1.0), not tagged yet.
 ### Fixed
 
 - Dates without a time (next follow-up, publication date) showed one day early west of UTC ([#38](https://github.com/leonipadua/open-sonar/pull/38)).
+
+[Unreleased]: https://github.com/leonipadua/open-sonar/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/leonipadua/open-sonar/releases/tag/v0.1.0
