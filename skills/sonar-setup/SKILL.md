@@ -61,7 +61,9 @@ Present the three options with their trade-offs, recommend the first one, and as
 
 Save with `npm run sonar -- config set sending.mode <playwright|claude-in-chrome|coexistence>`.
 
-Then mention the anti-ban limits: a daily limit (default 30 messages) and a random interval between messages (default 45 to 120 seconds). Offer to change them: `config set sending.dailyLimit <n>`, `config set sending.minIntervalSeconds <n>`, `config set sending.maxIntervalSeconds <n>`. If the sending skill is not available yet (see the status table in `AGENTS.md`), tell the user that sending itself ships in a later version: for now the agent drafts and the human sends.
+If the user picks **Coexistence**, guide them through `docs/coexistence.md`: they need `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_WABA_ID` in the `.env` file at the repo root (copy `.env.example`). Ask them to paste the values into `.env` themselves; never ask for the values in the chat and never echo or print them back. Because free text only works inside the 24-hour window, ask whether they already have an approved re-engagement template (one body variable `{{1}}` for the first name). If so: `npm run sonar -- config set coexistence.templateName "<template name>"` (and `coexistence.templateLanguage <code>` if it is not `pt_BR`). Without a template, leads outside the window are not sent.
+
+Then mention the anti-ban limits: a daily limit (default 30 messages) and a random interval between messages (default 45 to 120 seconds). Offer to change them: `config set sending.dailyLimit <n>`, `config set sending.minIntervalSeconds <n>`, `config set sending.maxIntervalSeconds <n>`.
 
 ### 5. Default cadence
 

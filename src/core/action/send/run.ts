@@ -3,6 +3,7 @@ import { readSendingConfig } from "./config.ts";
 import { randomDelayMs } from "./pacing.ts";
 import { pendingApproval, remainingToday, sendQueue, sourceUrlFor } from "./queue.ts";
 import type { QueueItem } from "./queue.ts";
+import { lastInboundAt } from "./window.ts";
 import type { Sender } from "./whatsapp-web.ts";
 
 export type RunOptions = {
@@ -63,14 +64,19 @@ export async function runSend(options: RunOptions): Promise<RunSummary> {
     return summary;
   }
 
+  const channel = sender.channel ?? "whatsapp-web";
   await sender.open();
   try {
     for (const [index, item] of planned.entries()) {
       // Re-check right before sending: the history is the source of truth, not the snapshot.
-      const current = pendingApproval(readHistory(item.slug, workspaceDir));
+      const before = readHistory(item.slug, workspaceDir);
+      const current = pendingApproval(before);
       if (current?.message !== item.message) continue;
       try {
-        await sender.send(item.phone, item.message);
+        await sender.send(item.phone, item.message, {
+          lastInboundAt: lastInboundAt(before),
+          name: item.name,
+        });
       } catch (error) {
         const message = describeError(error);
         appendEvent(
@@ -78,7 +84,7 @@ export async function runSend(options: RunOptions): Promise<RunSummary> {
           {
             type: "send_failed",
             at: now().toISOString(),
-            channel: "whatsapp-web",
+            channel,
             error: message,
             batch: item.batch,
           },
@@ -94,7 +100,7 @@ export async function runSend(options: RunOptions): Promise<RunSummary> {
         {
           type: "sent",
           at: now().toISOString(),
-          channel: "whatsapp-web",
+          channel,
           message: item.message,
           source_url: sourceUrlFor(history, item.batch, item.message),
         },

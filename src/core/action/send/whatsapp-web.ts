@@ -2,9 +2,18 @@ import { join } from "node:path";
 import { workspaceRoot } from "../../context/index.ts";
 import type { BrowserContext, Page } from "playwright";
 
+/** Extra facts about the lead that some senders need (the Cloud API 24h window and template). */
+export type SendContext = {
+  /** ISO time of the lead's latest `replied` event, if any. */
+  lastInboundAt?: string;
+  name?: string;
+};
+
 export interface Sender {
+  /** Recorded on `sent` and `send_failed` events. Defaults to `whatsapp-web`. */
+  readonly channel?: "whatsapp-web" | "coexistence";
   open(): Promise<void>;
-  send(phone: string, message: string): Promise<void>;
+  send(phone: string, message: string, context?: SendContext): Promise<void>;
   close(): Promise<void>;
 }
 
