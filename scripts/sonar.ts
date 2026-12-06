@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { config } from "./commands/config.ts";
 import { doctor } from "./commands/doctor.ts";
 import { runLinkSkills } from "./commands/link-skills.ts";
+import { followup } from "./commands/followup.ts";
 import { normalize } from "./commands/normalize.ts";
 import { research } from "./commands/research.ts";
 import { state } from "./commands/state.ts";
@@ -47,6 +48,7 @@ const commands: Record<string, Command> = {
   doctor,
   normalize,
   research,
+  followup,
 };
 
 export function help(): string {
