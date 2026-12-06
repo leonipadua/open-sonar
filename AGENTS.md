@@ -9,7 +9,7 @@ Open Sonar is a repository of agent skills plus a local web UI for personalized 
 | Skill            | Layer        | Status        |
 | ---------------- | ------------ | ------------- |
 | `sonar`          | orchestrator | available     |
-| `sonar-setup`    | setup        | planned (#7)  |
+| `sonar-setup`    | setup        | available     |
 | `sonar-dna`      | company DNA  | available     |
 | `sonar-ingest`   | ingestion    | available     |
 | `sonar-research` | research     | available     |
@@ -28,7 +28,7 @@ Talk to the user in the user's language.
 
 ## First run
 
-If `workspace/config.json` does not exist, run the `sonar-setup` skill before anything else. (Until it ships, tell the user setup is not available yet.)
+If the user asks to install Open Sonar, or `workspace/config.json` does not exist, follow `skills/sonar-setup/SKILL.md` before anything else. It works even before the skills are linked or loaded: read the file and follow it directly.
 
 ## Development
 
