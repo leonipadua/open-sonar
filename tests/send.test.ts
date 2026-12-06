@@ -247,3 +247,11 @@ describe("runSend", () => {
     expect(readHistory("caio", ws).map((event) => event.type)).toEqual(["approved"]);
   });
 });
+
+describe("scheduled runs never send", () => {
+  it("blocks when SONAR_SCHEDULED=1", async () => {
+    const { blockedBySchedule } = await import("../scripts/commands/send.ts");
+    expect(blockedBySchedule({ SONAR_SCHEDULED: "1" })).toBe(true);
+    expect(blockedBySchedule({})).toBe(false);
+  });
+});

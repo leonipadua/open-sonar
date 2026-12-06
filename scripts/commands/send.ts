@@ -74,7 +74,16 @@ async function typedConfirmation(items: QueueItem[]): Promise<boolean> {
   }
 }
 
+/** Scheduled runs (SONAR_SCHEDULED=1) only build the batch; they must never send. */
+export function blockedBySchedule(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.SONAR_SCHEDULED === "1";
+}
+
 async function runCommand(args: string[]): Promise<number> {
+  if (blockedBySchedule() && !args.includes("--dry-run")) {
+    console.error("Scheduled run (SONAR_SCHEDULED=1): sending is disabled.");
+    return 1;
+  }
   const config = readSendingConfig();
   if (config.mode === "coexistence") {
     console.error("Sending mode is coexistence (WhatsApp Cloud API), not available yet (#15).");
@@ -144,6 +153,10 @@ async function loginCommand(): Promise<number> {
 }
 
 function markSentCommand(args: string[]): number {
+  if (blockedBySchedule()) {
+    console.error("Scheduled run (SONAR_SCHEDULED=1): sending is disabled.");
+    return 1;
+  }
   const [, slug] = positionals(args);
   const channel = flag(args, "--channel");
   if (!slug || channel !== "claude-in-chrome") {
