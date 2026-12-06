@@ -2,9 +2,23 @@ import { join } from "node:path";
 import { workspaceRoot } from "../../context/index.ts";
 import type { BrowserContext, Page } from "playwright";
 
+/** Extra facts about the lead that some senders need (the Cloud API 24h window and template). */
+export type SendContext = {
+  /** ISO time of the lead's latest `replied` event, if any. */
+  lastInboundAt?: string;
+  name?: string;
+  /** A re-engagement template already went out after the current approval. */
+  templateSentAfterApproval?: boolean;
+};
+
+/** What actually reached the lead, when it is not the approved message itself. */
+export type SendResult = { delivered: string };
+
 export interface Sender {
+  /** Recorded on `sent` and `send_failed` events. Defaults to `whatsapp-web`. */
+  readonly channel?: "whatsapp-web" | "coexistence";
   open(): Promise<void>;
-  send(phone: string, message: string): Promise<void>;
+  send(phone: string, message: string, context?: SendContext): Promise<SendResult | void>;
   close(): Promise<void>;
 }
 

@@ -1,15 +1,20 @@
 import { createInterface } from "node:readline/promises";
 import { appendEvent, readHistory, readLead } from "../../src/core/context/index.ts";
 import {
+  CloudApiSender,
   PlaywrightSender,
+  lastInboundAt,
   pendingApproval,
+  planFor,
+  readCoexistenceConfig,
   readSendingConfig,
   remainingToday,
   runSend,
   sendQueue,
   sourceUrlFor,
+  windowState,
 } from "../../src/core/action/send/index.ts";
-import type { QueueItem } from "../../src/core/action/send/index.ts";
+import type { QueueItem, Sender } from "../../src/core/action/send/index.ts";
 
 type Command = {
   summary: string;
@@ -46,8 +51,20 @@ function preview(message: string): string {
   return line.length > 80 ? `${line.slice(0, 77)}...` : line;
 }
 
-function itemLine(item: QueueItem): string {
-  return `${item.slug}  ${item.name}  ${item.phone}  [${item.batch}]  ${preview(item.message)}`;
+function itemLine(item: QueueItem & { willSend?: string }): string {
+  const who = `${item.slug}  ${item.name}  ${item.phone}  [${item.batch}]`;
+  const line = `${who}  ${preview(item.message)}`;
+  return item.willSend ? `${line}  => ${item.willSend}` : line;
+}
+
+/** Coexistence only: is the lead inside the 24h window, and what will actually be sent. */
+function withWindow(items: QueueItem[]) {
+  const { templateName } = readCoexistenceConfig();
+  const now = new Date();
+  return items.map((item) => {
+    const window = windowState(lastInboundAt(readHistory(item.slug)), now);
+    return { ...item, window, willSend: planFor(window, templateName) };
+  });
 }
 
 function queueCommand(json: boolean): number {
@@ -55,7 +72,8 @@ function queueCommand(json: boolean): number {
   const items = sendQueue();
   if (json) {
     const remaining = remainingToday(config.dailyLimit);
-    console.log(JSON.stringify({ ...config, remainingToday: remaining, items }));
+    const listed = config.mode === "coexistence" ? withWindow(items) : items;
+    console.log(JSON.stringify({ ...config, remainingToday: remaining, items: listed }));
   } else {
     console.log(items.map(itemLine).join("\n") || "Nothing approved is waiting to be sent.");
   }
@@ -89,10 +107,6 @@ async function runCommand(args: string[]): Promise<number> {
     console.error("No sending mode chosen yet. Run the sonar-setup skill to pick one.");
     return 1;
   }
-  if (config.mode === "coexistence") {
-    console.error("Sending mode is coexistence (WhatsApp Cloud API), not available yet (#15).");
-    return 1;
-  }
   if (config.mode === "claude-in-chrome") {
     console.error("Sending mode is claude-in-chrome: use the sonar-send skill (agent sends).");
     return 1;
@@ -110,8 +124,20 @@ async function runCommand(args: string[]): Promise<number> {
     return 1;
   }
 
+  let sender: Sender;
+  if (config.mode === "coexistence") {
+    try {
+      process.loadEnvFile();
+    } catch {
+      // No .env file: the variables may already be in the environment.
+    }
+    sender = CloudApiSender.fromWorkspace();
+  } else {
+    sender = new PlaywrightSender();
+  }
+
   const summary = await runSend({
-    sender: new PlaywrightSender(),
+    sender,
     dryRun,
     limit,
     confirm: yes ? () => Promise.resolve(true) : typedConfirmation,
@@ -210,7 +236,8 @@ async function run(args: string[]): Promise<number> {
 }
 
 export const send: Command = {
-  summary: "Send approved messages through WhatsApp Web (queue, run, login, mark-sent)",
+  summary:
+    "Send approved messages through WhatsApp Web or the Cloud API (queue, run, login, mark-sent)",
   run: async (args) => {
     try {
       return await run(args);
