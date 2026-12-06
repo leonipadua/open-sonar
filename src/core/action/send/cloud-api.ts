@@ -79,7 +79,11 @@ export class CloudApiSender implements Sender {
     this.phoneNumberId = phoneNumberId;
   }
 
-  async send(phone: string, message: string, context: SendContext = {}): Promise<SendResult | void> {
+  async send(
+    phone: string,
+    message: string,
+    context: SendContext = {},
+  ): Promise<SendResult | void> {
     const state = windowState(context.lastInboundAt, this.now());
     const { templateName, templateLanguage } = this.coexistence;
     const plan = planFor(state, templateName);

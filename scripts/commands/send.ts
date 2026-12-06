@@ -236,7 +236,8 @@ async function run(args: string[]): Promise<number> {
 }
 
 export const send: Command = {
-  summary: "Send approved messages through WhatsApp Web or the Cloud API (queue, run, login, mark-sent)",
+  summary:
+    "Send approved messages through WhatsApp Web or the Cloud API (queue, run, login, mark-sent)",
   run: async (args) => {
     try {
       return await run(args);
