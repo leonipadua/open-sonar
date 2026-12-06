@@ -20,7 +20,7 @@ Talk to the user in the user's language. These instructions are in English for y
 ## Cycle
 
 0. **Setup check.** If `workspace/config.json` does not exist, follow `skills/sonar-setup/SKILL.md` first (in a scheduled run, stop and say setup is missing).
-1. **Recompute the cadence.** Run `npm run sonar -- cadence recompute --all`. If the CLI answers "Unknown command", skip this step silently and go on. Any other error: mention it in the summary and go on.
+1. **Recompute the cadence.** Run `npm run sonar -- cadence recompute --all` so every lead has an up-to-date `next_followup_at` (D+2, D+5, D+12, then monthly by default; leads that replied or opted out are paused). On error, mention it in the summary and go on.
 2. **Find due leads.** Run `npm run sonar -- state due --json`.
    - Zero due: tell the user clearly that no follow-up is due today. Then run `npm run sonar -- state list --json` and list the next upcoming `next_followup_at` dates (earliest first, up to 5) if there are any. Stop here: no batch, no review page.
 3. **Draft for each due lead.** Process at most ~10 leads per run, oldest `next_followup_at` first, unless the user asks for more; say how many were left for the next run. For each lead, in order:
@@ -36,3 +36,7 @@ Talk to the user in the user's language. These instructions are in English for y
    - Totals: processed, drafts ready, skipped (with reasons), leads left for the next run.
    - Paths and URL of the batch and the review page.
    - State clearly that **nothing was sent**, and how to approve: on the review page, or `npm run sonar -- batch decide <slug> --approve|--reject`. Sending is a separate step (`sonar-send`) that only runs after approval.
+
+## Scheduling
+
+To run this cycle every day without opening the agent, install the OS task with `npm run sonar -- schedule install [--time 09:00] [--agent claude|codex]`. The scheduled run only generates the batch; sending still needs an explicit human approval. Remove it with `npm run sonar -- schedule remove`. See `docs/scheduling.md`.
