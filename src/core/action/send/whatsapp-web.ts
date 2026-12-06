@@ -83,7 +83,13 @@ export class PlaywrightSender implements Sender {
     await page.goto("https://web.whatsapp.com/", { waitUntil: "domcontentloaded" });
     const closed = new Promise<boolean>((resolve) => page.once("close", () => resolve(false)));
     const ready = page.waitForSelector(SELECTORS.chatList, { timeout: LOGIN_TIMEOUT_MS });
-    return Promise.race([closed, ready.then(() => true, () => false)]);
+    return Promise.race([
+      closed,
+      ready.then(
+        () => true,
+        () => false,
+      ),
+    ]);
   }
 
   async send(phone: string, message: string): Promise<void> {
