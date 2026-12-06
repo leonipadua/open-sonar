@@ -4,7 +4,10 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { config } from "./commands/config.ts";
+import { doctor } from "./commands/doctor.ts";
 import { runLinkSkills } from "./commands/link-skills.ts";
+import { followup } from "./commands/followup.ts";
 import { normalize } from "./commands/normalize.ts";
 import { research } from "./commands/research.ts";
 import { send } from "./commands/send.ts";
@@ -42,8 +45,11 @@ const commands: Record<string, Command> = {
     run: () => runLinkSkills(root),
   },
   state,
+  config,
+  doctor,
   normalize,
   research,
+  followup,
   send,
 };
 
