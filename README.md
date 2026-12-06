@@ -207,8 +207,26 @@ Each run produces:
 - A PDF export of the batch
 - A short text summary back in the agent chat
 
-<!-- TODO(#18): screenshots of Home, Leads, DNA and Batch review -->
-> Screenshots coming with v0.1 ([#18](https://github.com/leonipadua/open-sonar/issues/18)).
+<p align="center">
+  <img src="docs/assets/screenshots/batch-review.png" alt="Batch review: approve, edit or reject each drafted message, with its source and SPIN rationale">
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/home.png" alt="Home: follow-ups due today, the next 7 days and the last batch"><br><sub>Home</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/leads.png" alt="Leads: import a file and see every lead's stage and last event"><br><sub>Leads</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/lead.png" alt="Lead timeline: research, drafts, approvals, sends and replies"><br><sub>Lead timeline</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/dna.png" alt="Company DNA with the required-sections check"><br><sub>Company DNA</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/generate.png" alt="Generate follow-ups: runs your agent and streams its log live"><br><sub>Generate follow-ups</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+<sub>Screenshots use a fictional demo agency and leads.</sub>
 
 ## Using it from your agent
 
