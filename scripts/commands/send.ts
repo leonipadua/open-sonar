@@ -75,9 +75,7 @@ async function typedConfirmation(items: QueueItem[]): Promise<boolean> {
 }
 
 /** Scheduled runs (SONAR_SCHEDULED=1) only build the batch; they must never send. */
-export function blockedBySchedule(
-  env: Record<string, string | undefined> = process.env,
-): boolean {
+export function blockedBySchedule(env: Record<string, string | undefined> = process.env): boolean {
   return env.SONAR_SCHEDULED === "1";
 }
 
