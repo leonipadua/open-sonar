@@ -207,8 +207,26 @@ Cada execução gera:
 - A exportação do lote em PDF
 - Um resumo em texto no chat do agente
 
-<!-- TODO(#18): screenshots of Home, Leads, DNA and Batch review -->
-> Os prints das telas chegam com a v0.1 ([#18](https://github.com/leonipadua/open-sonar/issues/18)).
+<p align="center">
+  <img src="docs/assets/screenshots/batch-review.png" alt="Revisão do lote: aprovar, editar ou descartar cada mensagem, com fonte e justificativa SPIN">
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/home.png" alt="Início: follow-ups de hoje, dos próximos 7 dias e o último lote"><br><sub>Início</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/leads.png" alt="Leads: importar arquivo e ver etapa e último evento de cada lead"><br><sub>Leads</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/lead.png" alt="Linha do tempo do lead: pesquisa, rascunhos, aprovações, envios e respostas"><br><sub>Linha do tempo do lead</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/dna.png" alt="DNA da empresa com a checagem das seções obrigatórias"><br><sub>DNA da empresa</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/generate.png" alt="Gerar follow-ups: roda o seu agente e mostra o log ao vivo"><br><sub>Gerar follow-ups</sub></td>
+    <td width="50%"></td>
+  </tr>
+</table>
+
+<sub>Os prints usam uma agência e leads fictícios de demonstração.</sub>
 
 ## Usando pelo seu agente
 
