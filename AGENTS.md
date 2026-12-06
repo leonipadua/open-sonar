@@ -14,7 +14,7 @@ Open Sonar is a repository of agent skills plus a local web UI for personalized 
 | `sonar-ingest`   | ingestion    | available     |
 | `sonar-research` | research     | available     |
 | `sonar-followup` | writing      | available     |
-| `sonar-send`     | sending      | planned (#14) |
+| `sonar-send`     | sending      | available     |
 
 ## Inviolable rules
 

@@ -198,6 +198,10 @@ function EventDetails({ event }: { event: HistoryEvent }) {
         </div>
       );
     }
+    case "send_failed": {
+      const channel = CHANNEL_LABELS[event.channel] ?? event.channel;
+      return <p className="mt-1 text-muted">{`Canal: ${channel} · ${event.error}`}</p>;
+    }
     case "replied":
       return <p className="mt-1">{event.summary}</p>;
     case "opted_out":

@@ -64,6 +64,13 @@ export const HistoryEvent = z.discriminatedUnion("type", [
     message: z.string().min(1),
     source_url: z.string().optional(),
   }),
+  z.object({
+    type: z.literal("send_failed"),
+    at,
+    channel: z.enum(["whatsapp-web", "claude-in-chrome", "coexistence"]),
+    error: z.string(),
+    batch: z.string().optional(),
+  }),
   z.object({ type: z.literal("replied"), at, summary: z.string() }),
   z.object({ type: z.literal("opted_out"), at, reason: z.string().optional() }),
 ]);
