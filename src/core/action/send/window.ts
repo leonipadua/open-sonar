@@ -22,6 +22,19 @@ export function windowState(lastInbound: string | undefined, now: Date): WindowS
   return Number.isNaN(elapsed) || elapsed < 0 || elapsed >= WINDOW_MS ? "closed" : "open";
 }
 
+/** The template already went out for this approval; the draft waits for the lead's reply. */
+export class AwaitingReplyError extends Error {
+  constructor(phone: string) {
+    super(`${phone} already got the re-engagement template; waiting for a reply.`);
+    this.name = "AwaitingReplyError";
+  }
+}
+
+/** The `message` recorded on `sent` when only the template reached the lead. */
+export function templateMarker(templateName: string): string {
+  return `[template: ${templateName}]`;
+}
+
 /** What the Cloud API will do for a lead: the approved text, only the template, or nothing. */
 export function planFor(state: WindowState, templateName: string | null): CloudPlan {
   if (state === "open") return "text";

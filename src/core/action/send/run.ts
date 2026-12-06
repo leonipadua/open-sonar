@@ -3,7 +3,8 @@ import { readSendingConfig } from "./config.ts";
 import { randomDelayMs } from "./pacing.ts";
 import { pendingApproval, remainingToday, sendQueue, sourceUrlFor } from "./queue.ts";
 import type { QueueItem } from "./queue.ts";
-import { lastInboundAt } from "./window.ts";
+import { AwaitingReplyError, lastInboundAt } from "./window.ts";
+import type { HistoryEvent } from "../../context/index.ts";
 import type { Sender } from "./whatsapp-web.ts";
 
 export type RunOptions = {
@@ -33,6 +34,14 @@ export type RunSummary = {
 };
 
 const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** A `[template: …]` send already recorded after the latest approval. */
+function templateSentAfterApproval(events: HistoryEvent[]): boolean {
+  const approvedAt = events.findLastIndex((event) => event.type === "approved");
+  return events
+    .slice(approvedAt + 1)
+    .some((event) => event.type === "sent" && event.message.startsWith("[template: "));
+}
 
 function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -72,12 +81,19 @@ export async function runSend(options: RunOptions): Promise<RunSummary> {
       const before = readHistory(item.slug, workspaceDir);
       const current = pendingApproval(before);
       if (current?.message !== item.message) continue;
+      let delivered = item.message;
       try {
-        await sender.send(item.phone, item.message, {
+        const result = await sender.send(item.phone, item.message, {
           lastInboundAt: lastInboundAt(before),
           name: item.name,
+          templateSentAfterApproval: templateSentAfterApproval(before),
         });
+        if (result) delivered = result.delivered;
       } catch (error) {
+        if (error instanceof AwaitingReplyError) {
+          log(`Skipped ${item.slug}: ${error.message}`);
+          continue;
+        }
         const message = describeError(error);
         appendEvent(
           item.slug,
@@ -101,13 +117,18 @@ export async function runSend(options: RunOptions): Promise<RunSummary> {
           type: "sent",
           at: now().toISOString(),
           channel,
-          message: item.message,
-          source_url: sourceUrlFor(history, item.batch, item.message),
+          // Only the text that reached the lead counts: a template send keeps the draft queued.
+          message: delivered,
+          source_url:
+            delivered === item.message
+              ? sourceUrlFor(history, item.batch, item.message)
+              : undefined,
         },
         workspaceDir,
       );
       summary.sent.push(item.slug);
-      log(`Sent to ${item.slug} (${summary.sent.length}/${planned.length})`);
+      const what = delivered === item.message ? "Sent" : `Sent ${delivered}`;
+      log(`${what} to ${item.slug} (${summary.sent.length}/${planned.length})`);
       if (index < planned.length - 1) {
         const { minIntervalSeconds: min, maxIntervalSeconds: max } = config;
         await sleep(randomDelayMs(min, max, options.rng));

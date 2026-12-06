@@ -61,7 +61,7 @@ WhatsApp only lets a business send **free-form text** within 24 hours after the 
 
 Follow-ups are usually sent to people who have not written recently, so in practice you need a template.
 
-**Important:** when the template goes out, **your approved message text is not delivered**. The template re-opens the conversation. Once the lead answers, the window opens and the approved draft can be sent. Open Sonar still records the send as `sent` with the approved text, so remember it was the template that reached the lead.
+**Important:** when the template goes out, **your approved message text is not delivered**. The template re-opens the conversation. Once the lead answers, the window opens and the approved draft can be sent. Open Sonar records it as `sent` with the message `[template: <name>]`, keeps the approved draft in the queue, and does not send the template again for the same approval. When the lead replies (record it with a `replied` event), the next run sends the approved draft as free text.
 
 Record replies so the window is known: `npm run sonar -- state append <slug> '{"type":"replied","at":"<ISO time>","summary":"<what they said>"}'`. Inspect what will happen for each approved lead with `npm run sonar -- send queue --json` (`window` is `open` or `closed`, `willSend` is `text`, `template` or `blocked`).
 

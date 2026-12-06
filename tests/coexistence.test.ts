@@ -15,6 +15,7 @@ import {
   lastInboundAt,
   planFor,
   runSend,
+  sendQueue,
   windowState,
 } from "../src/core/action/send/index.ts";
 import type { CoexistenceConfig } from "../src/core/action/send/index.ts";
@@ -194,6 +195,31 @@ describe("runSend with the Cloud API", () => {
     const failed = readHistory("ana", ws).find((event) => event.type === "send_failed");
     expect(failed).toMatchObject({ channel: "coexistence" });
     expect(readHistory("bia", ws).some((event) => event.type === "send_failed")).toBe(false);
+  });
+
+  it("sends the template once and keeps the approved draft queued until a reply", async () => {
+    lead("ana");
+    const { calls, impl } = fakeFetch();
+    const run = () => runSend({ ...base, workspaceDir: ws, sender: sender({}, impl) });
+
+    await run();
+    expect(bodyOf(calls[0]).type).toBe("template");
+    const first = readHistory("ana", ws).filter((event) => event.type === "sent");
+    expect(first).toHaveLength(1);
+    expect(first[0]).toMatchObject({ message: "[template: reengage]" });
+    expect(first[0]).not.toHaveProperty("source_url");
+    expect(sendQueue(ws).map((item) => item.slug)).toEqual(["ana"]);
+
+    const second = await run();
+    expect(calls).toHaveLength(1);
+    expect(second.sent).toEqual([]);
+    expect(second.failed).toBeUndefined();
+
+    appendEvent("ana", { type: "replied", at: ago(1), summary: "oi" }, ws);
+    await run();
+    expect(calls).toHaveLength(2);
+    expect(bodyOf(calls[1])).toMatchObject({ type: "text", text: { body: "Hello ana" } });
+    expect(sendQueue(ws)).toEqual([]);
   });
 });
 

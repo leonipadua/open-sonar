@@ -1,7 +1,7 @@
 import { readConfig } from "../../context/index.ts";
-import { planFor, windowState } from "./window.ts";
+import { AwaitingReplyError, planFor, templateMarker, windowState } from "./window.ts";
 import type { Config } from "../../context/index.ts";
-import type { SendContext, Sender } from "./whatsapp-web.ts";
+import type { SendContext, SendResult, Sender } from "./whatsapp-web.ts";
 
 export type CoexistenceConfig = Config["coexistence"];
 
@@ -41,8 +41,8 @@ async function metaError(response: Response): Promise<string> {
 /**
  * Sends through the WhatsApp Cloud API (Coexistence). Free text only goes out inside the 24h
  * window after the lead's last reply. Outside it, only the approved re-engagement template is
- * sent: the approved draft text is NOT delivered in that case (the template re-opens the
- * conversation, and the draft can be sent once the lead answers). Without a template, it throws.
+ * sent, once per approval: the approved draft is NOT delivered then and stays queued until the
+ * lead answers and the window opens. Without a template, it throws.
  */
 export class CloudApiSender implements Sender {
   readonly channel = "coexistence";
@@ -79,12 +79,15 @@ export class CloudApiSender implements Sender {
     this.phoneNumberId = phoneNumberId;
   }
 
-  async send(phone: string, message: string, context: SendContext = {}): Promise<void> {
+  async send(phone: string, message: string, context: SendContext = {}): Promise<SendResult | void> {
     const state = windowState(context.lastInboundAt, this.now());
     const { templateName, templateLanguage } = this.coexistence;
     const plan = planFor(state, templateName);
     const to = phone.replace(/\D/g, "");
     if (plan === "blocked") throw new OutsideWindowError(phone);
+    if (plan === "template" && context.templateSentAfterApproval) {
+      throw new AwaitingReplyError(phone);
+    }
     const payload =
       plan === "text"
         ? {
@@ -112,6 +115,7 @@ export class CloudApiSender implements Sender {
       body: JSON.stringify(payload),
     });
     if (!response.ok) throw new Error(`WhatsApp Cloud API: ${await metaError(response)}`);
+    if (plan === "template" && templateName) return { delivered: templateMarker(templateName) };
   }
 
   async close(): Promise<void> {
