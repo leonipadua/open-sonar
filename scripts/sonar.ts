@@ -13,6 +13,7 @@ import { followup } from "./commands/followup.ts";
 import { normalize } from "./commands/normalize.ts";
 import { research } from "./commands/research.ts";
 import { schedule } from "./commands/schedule.ts";
+import { send } from "./commands/send.ts";
 import { state } from "./commands/state.ts";
 
 type Command = {
@@ -55,6 +56,7 @@ const commands: Record<string, Command> = {
   batch,
   cadence,
   schedule,
+  send,
 };
 
 export function help(): string {

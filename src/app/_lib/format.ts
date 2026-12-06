@@ -42,6 +42,7 @@ export const EVENT_LABELS: Record<HistoryEvent["type"], string> = {
   approved: "Aprovada",
   rejected: "Rejeitada",
   sent: "Enviada",
+  send_failed: "Falha no envio",
   replied: "Respondeu",
   opted_out: "Pediu para sair",
 };
