@@ -85,6 +85,10 @@ async function runCommand(args: string[]): Promise<number> {
     return 1;
   }
   const config = readSendingConfig();
+  if (config.mode === null) {
+    console.error("No sending mode chosen yet. Run the sonar-setup skill to pick one.");
+    return 1;
+  }
   if (config.mode === "coexistence") {
     console.error("Sending mode is coexistence (WhatsApp Cloud API), not available yet (#15).");
     return 1;
