@@ -13,6 +13,11 @@ export default function Home() {
       <PageHeader
         title="Início"
         description="O que pede a sua atenção hoje no relacionamento com os seus leads."
+        actions={
+          <Link href="/gerar" className="btn btn-primary">
+            Gerar follow-ups
+          </Link>
+        }
       />
       <Suspense fallback={<LoadingBlock label="Carregando o painel…" />}>
         <Overview />
