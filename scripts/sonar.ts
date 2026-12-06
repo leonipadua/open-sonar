@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runLinkSkills } from "./commands/link-skills.ts";
+import { research } from "./commands/research.ts";
 import { state } from "./commands/state.ts";
 
 type Command = {
@@ -39,6 +40,7 @@ const commands: Record<string, Command> = {
     run: () => runLinkSkills(root),
   },
   state,
+  research,
 };
 
 export function help(): string {
