@@ -14,6 +14,8 @@ const dateTimeFormat = new Intl.DateTimeFormat("pt-BR", {
 });
 
 export function formatDate(iso: string): string {
+  // A bare YYYY-MM-DD parses as UTC midnight and would show the previous day west of UTC.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return formatBatchDate(iso);
   const time = Date.parse(iso);
   return Number.isNaN(time) ? iso : dateFormat.format(time);
 }
