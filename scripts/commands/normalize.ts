@@ -3,13 +3,12 @@ import { basename, extname, join, resolve } from "node:path";
 import {
   mapColumns,
   normalizeFile,
-  normalizePhone,
-  phoneKey,
   rowsToLeadDrafts,
   UnsupportedFormatError,
 } from "../../src/core/ingestion/index.ts";
 import type { LeadDraft, LeadField } from "../../src/core/ingestion/index.ts";
-import { listLeads, slugify, workspaceRoot, writeLead } from "../../src/core/context/index.ts";
+import { readLead, workspaceRoot } from "../../src/core/context/index.ts";
+import { importLeadDrafts } from "../../src/core/action/index.ts";
 import type { Lead } from "../../src/core/context/index.ts";
 
 type Command = {
@@ -37,46 +36,8 @@ export type ImportResult = {
 
 /** Creates leads from drafts, skipping duplicates by normalized phone or lowercased email. */
 export function importDrafts(drafts: LeadDraft[], workspaceDir?: string): ImportResult {
-  const existing = listLeads(workspaceDir);
-  const phones = new Set(existing.flatMap((lead) => (lead.phone ? [phoneKey(lead.phone)] : [])));
-  const emails = new Set(
-    existing.flatMap((lead) => (lead.email ? [lead.email.toLowerCase()] : [])),
-  );
-  const created: Lead[] = [];
-  const skipped: { name: string; reason: string }[] = [];
-
-  for (const draft of drafts) {
-    const name = draft.name?.trim();
-    if (!name) {
-      skipped.push({ name: "(no name)", reason: "missing name" });
-      continue;
-    }
-    const phone = draft.phone ? normalizePhone(draft.phone) : "";
-    const email = draft.email?.trim().toLowerCase() ?? "";
-    if (phone && phones.has(phoneKey(phone))) {
-      skipped.push({ name, reason: "duplicate phone" });
-      continue;
-    }
-    if (email && emails.has(email)) {
-      skipped.push({ name, reason: "duplicate email" });
-      continue;
-    }
-    const lead: Lead = {
-      slug: slugify(name, workspaceDir),
-      name,
-      created_at: new Date().toISOString(),
-    };
-    if (phone) lead.phone = phone;
-    if (email) lead.email = draft.email?.trim();
-    for (const field of ["company", "role", "source", "notes"] as const) {
-      const value = draft[field]?.trim();
-      if (value) lead[field] = value;
-    }
-    created.push(writeLead(lead, workspaceDir));
-    if (phone) phones.add(phoneKey(phone));
-    if (email) emails.add(email);
-  }
-  return { created, skipped };
+  const { created, skipped } = importLeadDrafts(drafts, workspaceDir);
+  return { created: created.map((slug) => readLead(slug, workspaceDir)), skipped };
 }
 
 export type NormalizeOutput = {
